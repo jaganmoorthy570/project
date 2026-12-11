@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tap Monitor: village water connection app</title>
+<meta name="claude:search" content="Prototype app for monitoring household tap water connections in a village (SIH26255). Welcome page, then a single username/password login, then four role screens: household, Gram Panchayat dashboard with a village pipe map, field worker jobs and admin sync. Runs fully in the browser with simulated sensors. Looks like a water utility dashboard.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf3f4;--sf:#fff;--ink:#0f2b38;--mut:#587181;--teal:#168a8a;--tint:#e3f1f1;--line:#d4e3e6;--warn:#8a4b08;--wb:#fdf0dc;--bad:#b3261e;--bb:#fbe4e1;--ok:#1b7a43;--ob:#e0f3e8;--nav:#0b2f3d;
+--h:'Bricolage Grotesque','Trebuchet MS',sans-serif;--b:'IBM Plex Sans',system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1a22;--sf:#112b38;--ink:#e6f2f3;--mut:#9fb8c2;--teal:#4cc3c0;--tint:#173b4b;--line:#25506a;--warn:#f1c27d;--wb:#3a2c14;--bad:#ffb4ab;--bb:#4a1d1a;--ok:#8fdcaa;--ob:#17402b;--nav:#071a22}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--b)}
+h1,h2,h3,h4{font-family:var(--h);margin:0;line-height:1.15}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{border:1px solid var(--teal);background:transparent;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500}
+button.p{background:var(--teal);color:#fff}
+select,textarea,input{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+label{display:block;font-size:.88rem;color:var(--mut);margin:10px 0 4px}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--nav);color:#d6eaee;padding:22px 16px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#4cc3c0,#168a8a);display:grid;place-items:center;font-size:1.4rem}
+.brand b{font:800 1.2rem var(--h);color:#fff;display:block}.brand small{color:#8fb3be}
+.tabs{display:flex;flex-direction:column;gap:6px}
+.tabs button{display:flex;align-items:center;gap:12px;border:0;color:#bcd6dd;text-align:left;padding:12px 14px;border-radius:12px}
+.tabs button:hover{background:rgba(255,255,255,.08)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--nav)}
+.sidefoot{margin-top:auto;display:grid;gap:8px}
+.sidefoot button{border-color:rgba(255,255,255,.25);color:#e6f2f3;width:100%}
+.sidefoot .chip{justify-self:start}
+.sidefoot .p{background:var(--teal);border-color:var(--teal)}
+.me{font-size:.85rem;color:#9fc3cd;padding:4px 2px}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1120px;width:100%}
+main.enter>*{animation:up .45s both}main.enter>*:nth-child(2){animation-delay:.06s}main.enter>*:nth-child(3){animation-delay:.12s}main.enter>*:nth-child(4){animation-delay:.18s}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.pgh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px}
+.pgh h1{font-size:clamp(1.7rem,3.5vw,2.3rem);font-weight:800}.pgh p{margin:4px 0 0;color:var(--mut)}
+.clock{font-size:.9rem;color:var(--mut);background:var(--sf);border:1px solid var(--line);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.clock::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fbf71;margin-right:8px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.card h3{font-size:1.15rem;margin-bottom:14px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600}
+.chip.ok{background:var(--ob);color:var(--ok)}.chip.warn{background:var(--wb);color:var(--warn)}.chip.bad{background:var(--bb);color:var(--bad)}.chip.off{background:var(--tint);color:var(--mut)}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:28px 28px 56px;color:#fff;margin-bottom:18px;display:flex;justify-content:space-between;gap:16px;background:linear-gradient(135deg,#0b6f8a,#1ab3b0)}
+.hero.warn{background:linear-gradient(135deg,#b86a0b,#e8a53a)}.hero.bad{background:linear-gradient(135deg,#8f1d17,#e0584a)}.hero.off{background:linear-gradient(135deg,#46606c,#7a919b)}
+.hero small{opacity:.85}.hero h2{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:800;margin:6px 0}.hero p{margin:0;max-width:34em}
+.tapart{font-size:4.5rem;align-self:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.hero::before,.hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q15 0 30 6T60 6T90 6T120 6V12H0Z' fill='%23fff' fill-opacity='.2'/%3E%3C/svg%3E") repeat-x;background-size:120px 24px;animation:wv 6s linear infinite}
+.hero::after{height:16px;bottom:-2px;animation-duration:9s;animation-direction:reverse}
+@keyframes wv{to{background-position-x:120px}}
+.rings{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.ring{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;--rc:var(--teal)}
+.ring.warn{--rc:#e8a53a}.ring.bad{--rc:#e0584a}.ring.off{--rc:var(--mut)}
+.rc{position:relative;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--rc) calc(var(--p)*1%),var(--tint) 0);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rc::before{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--sf)}
+.rc b,.rc small{position:relative}.rc b{font:800 1.3rem var(--h)}.rc small{font-size:.7rem;color:var(--mut)}
+.ring span{font-size:.85rem;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font:800 2rem var(--h)}.kpi span{color:var(--mut);font-size:.88rem}.kpi .ic{font-style:normal;font-size:1.3rem}
+.kpi.donut{align-items:center;text-align:center}
+.dn{position:relative;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--tint) 0);display:grid;place-items:center}
+.dn::before{content:'';position:absolute;inset:9px;background:var(--sf);border-radius:50%}.dn b{position:relative;font-size:1.3rem}
+.wards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ward{background:var(--bg);border-radius:14px;padding:14px}
+.ward h4{font-size:.95rem;color:var(--mut);margin-bottom:10px;display:flex;justify-content:space-between}
+.homes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;position:relative;padding-top:14px}
+.homes::before{content:'';position:absolute;top:0;left:10%;right:10%;height:6px;border-radius:3px;background:linear-gradient(90deg,#4cc3c0,#168a8a)}
+.home{position:relative;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.home::before{content:'';position:absolute;top:-14px;left:50%;width:4px;height:14px;background:#168a8a;transform:translateX(-50%)}
+.hi{position:relative;display:inline-block;font-size:1.8rem}
+.hi i{position:absolute;right:-6px;top:0;width:12px;height:12px;border-radius:50%;border:2px solid var(--sf);background:#2fbf71}
+.home.warn .hi i{background:#e8a53a}.home.bad .hi i{background:#e0584a;animation:pulse 1s infinite}.home.fault .hi i{background:#8a9ba4}
+.home b{display:block;font-size:.9rem}.home small{color:var(--mut)}.home select{margin-top:8px;font-size:.8rem;padding:5px}
+.alerts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.alert{background:var(--sf);border:1px solid var(--line);border-left:5px solid var(--ac,#e8a53a);border-radius:14px;padding:14px}
+.alert.sev-hi{--ac:#e0584a}
+.ah{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}.ah small{display:block;color:var(--mut)}
+.steps{list-style:none;display:flex;margin:0 0 8px;padding:0}
+.steps li{flex:1;font-size:.7rem;color:var(--mut);text-align:center;position:relative;padding-top:16px}
+.steps li::before{content:'';position:absolute;top:2px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--line);transform:translateX(-50%);z-index:1}
+.steps li::after{content:'';position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--line)}
+.steps li:first-child::after{display:none}
+.steps li.done::before,.steps li.cur::before,.steps li.done::after,.steps li.cur::after{background:var(--teal)}
+.steps li.cur{color:var(--ink);font-weight:600}.steps li.cur::before{box-shadow:0 0 0 4px var(--tint)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.acts button{padding:5px 12px;font-size:.84rem}
+.aud{font-size:.8rem;color:var(--mut)}
+.comp{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.comp:last-child{border:0}
+.mut{color:var(--mut);font-size:.88rem}.empty{color:var(--mut);padding:6px 0}
+.pick{display:flex;align-items:center;gap:10px;margin-bottom:14px}.pick label{margin:0;white-space:nowrap}.pick select{max-width:280px}
+.pipe2{display:flex;align-items:center;gap:10px}
+.node{flex:1;text-align:center;background:var(--tint);border-radius:14px;padding:16px}.node b{font:800 1.8rem var(--h);display:block}.node small{color:var(--mut)}
+.arrow{flex:0 0 44px;height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--teal) 0 8px,transparent 8px 14px);background-size:28px 4px}
+.arrow.live{animation:flow 1s linear infinite}@keyframes flow{to{background-position-x:28px}}
+.note{background:var(--wb);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.88rem;margin-top:14px}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:.92rem}th{color:var(--mut);font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:40}
+.toast.on{opacity:1}
+@media(min-width:861px){.toast{bottom:24px}}
+@media(max-width:860px){
+.shell{grid-template-columns:1fr}
+.side{position:sticky;top:env(safe-area-inset-top,0px);height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px;z-index:6}
+.brand small,.me{display:none}.logo{width:36px;height:36px;font-size:1.1rem}
+.sidefoot{margin:0;display:flex;gap:6px;align-items:center}.sidefoot button{width:auto;padding:5px 10px;font-size:.8rem}
+.tabs{position:fixed;left:0;right:0;bottom:0;flex-direction:row;background:var(--nav);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:7}
+.tabs button{flex:1;flex-direction:column;gap:2px;font-size:.72rem;padding:6px 4px;align-items:center;text-align:center}
+main{padding-bottom:100px}
+.kpis,.rings{grid-template-columns:repeat(2,1fr)}.wards,.two{grid-template-columns:1fr}
+.pipe2{flex-direction:column}.arrow{transform:rotate(90deg);margin:14px 0}.hero{flex-direction:column}.tapart{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.au{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px 16px;overflow-y:auto;background:#0086ab}
+.aucard{background:#fff;color:#222;border-radius:14px;padding:30px 34px 28px;width:100%;max-width:440px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-family:Arial,Helvetica,sans-serif}
+.aucard .brand{text-align:center;color:#0086ab;font-weight:600;margin:0 0 6px;font-size:.95rem}
+.aucard h2{font:400 2.1rem Arial,Helvetica,sans-serif;color:#4a4a4a;text-align:center;margin:0 0 10px}
+.aucard label{display:block;color:#111;font-size:1rem;margin:14px 0 4px}
+.aucard input,.aucard select{width:100%;height:52px;padding:0 18px;background:#fff;border:1px solid #e1e1e1;border-radius:2px;color:#222;font-size:1rem}
+.aucard input::placeholder{color:#777}
+.aucard input:focus,.aucard select:focus{border-color:#0086ab;outline:2px solid #0086ab55}
+.aucard label.chk{display:flex;align-items:center;gap:6px;margin:10px 0 6px;color:#444;cursor:pointer}
+.aucard .chk input{width:16px;height:16px;padding:0}
+.aucard .ph{display:flex;gap:6px}.aucard .ph span{display:grid;place-items:center;padding:0 14px;background:#f1f5f6;border:1px solid #e1e1e1;font-weight:600}
+.aucard .otp{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
+.aucard .otp input{width:46px;height:56px;padding:0;text-align:center;font:600 1.5rem Arial,sans-serif}
+.aucard .wide{display:block;width:100%;height:56px;margin-top:10px;border:0;border-radius:2px;background:#00759a;color:#fff;text-transform:uppercase;letter-spacing:.02em;font-size:1rem}
+.aucard .wide:hover{background:#006283}
+.aucard .alt{display:block;width:100%;height:46px;margin-top:10px;border:1px solid #00759a;border-radius:2px;background:#fff;color:#00708f}
+.aucard .lnk{border:0;background:none;padding:0;color:#00708f;font-size:inherit;font-weight:400;text-decoration:none}
+.aucard .lnk:hover{text-decoration:underline}.aucard .lnk:disabled{color:#777;text-decoration:none}
+.aucard .foot{text-align:center;color:#333;line-height:2;margin:20px 0 0}
+.aucard .mut{color:#555}
+.aucard .err{color:#b3261e;min-height:1.3em;margin:8px 0 0;font-size:.9rem}.shake{animation:sh .3s}
+.aucard .note{background:#fdf0dc;color:#8a4b08;margin-top:14px}
+.sms{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-160%);z-index:30;width:min(92vw,380px);background:#1d2b33;color:#fff;border-radius:16px;padding:12px 14px;font-size:.9rem;transition:transform .4s;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sms.on{transform:translate(-50%,0)}.sms small{color:#9fb8c2;display:block;margin-bottom:2px}.sms b{font:600 1.15rem var(--h);letter-spacing:.15em}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.wlc{text-align:center;padding:10px 0 18px}.wlc .wl{font-size:3.4rem;display:block}.wlc h2{margin:8px 0}
+.tbl input{min-width:130px;padding:6px 8px;font-size:.88rem}
+.addrow{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:12px;align-items:end}.addrow button{height:38px}
+@media(max-width:700px){.addrow{grid-template-columns:1fr}}
+@media(max-width:420px){.aucard{padding:26px 20px}.aucard .otp input{width:40px}}
+
+/* live 3D bubble background */
+body{background:linear-gradient(180deg,#d9f4f6 0%,#a9e0e6 55%,#7cc9d4 100%) fixed}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.shell{position:relative;z-index:1}
+.card,.kpi,.ring,.clock{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 8px 28px rgba(8,80,100,.12)}
+.card,.kpi,.ring{transition:transform .25s,box-shadow .25s}
+.kpi:hover,.ring:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 14px 34px rgba(8,80,100,.22)}
+.alert,.home{background:rgba(255,255,255,.85)}
+.au{background:rgba(0,60,85,.28);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.aucard{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.96)}}
+.wlc .wl{display:inline-block}
+@keyframes bob{50%{transform:translateY(-10px) rotate(6deg)}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:linear-gradient(180deg,#03121a 0%,#073345 55%,#0b5568 100%) fixed}
+:root:not([data-theme=light]) .card,:root:not([data-theme=light]) .kpi,:root:not([data-theme=light]) .ring,:root:not([data-theme=light]) .clock{background:rgba(17,43,56,.7)}
+:root:not([data-theme=light]) .alert,:root:not([data-theme=light]) .home{background:rgba(17,43,56,.85)}
+:root:not([data-theme=light]) .aucard{background:rgba(255,255,255,.92)}}
+
+/* normal look after login: no bubbles */
+body.plain{background:var(--bg)!important}
+body.plain #bg{display:none}
+body.plain .card,body.plain .kpi,body.plain .ring,body.plain .clock{background:var(--sf)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body.plain .alert,body.plain .home{background:var(--sf)!important}
+body.plain .kpi:hover,body.plain .ring:hover{transform:none;box-shadow:none}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.quick button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:16px}
+.quick button:hover{border-color:var(--teal);background:var(--tint)}
+.quick .qi{font-size:1.6rem}.quick b{font:800 1.05rem var(--h)}.quick span{color:var(--mut);font-size:.85rem;font-weight:400}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.how div{background:var(--bg);border-radius:14px;padding:14px}.how b{display:block;margin-bottom:4px}
+@media(max-width:860px){.quick{grid-template-columns:repeat(2,1fr)}.how{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="shell">
+<aside class="top side">
+<div class="brand"><span class="logo">💧</span><div><b>Tap Monitor</b><small>Bermuda GP · demo</small></div></div>
+<nav class="tabs" role="tablist" id="tabs" aria-label="Sections"></nav>
+<div class="sidefoot"><span id="netchip" class="chip ok">Online</span><button id="netbtn">Go offline</button><div class="me" id="me"></div><button id="logout">Log out</button></div>
+</aside>
+<main id="app"></main>
+</div>
+<div id="auth" hidden></div><div class="sms" id="sms" role="status"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+var VIL=[['H01','Lakshmi Devi','Ward 1'],['H02','Ramesh Kumar','Ward 1'],['H03','Sita Bai','Ward 2'],['H04','Mohan Lal','Ward 2'],['H05','Geeta Yadav','Ward 3'],['H06','Abdul Khan','Ward 3'],['H07','Kavita Singh','Ward 4'],['H08','Suresh Patel','Ward 4']];
+var S={role:'hh',hid:'H01',online:true,queue:[],synced:0,alerts:[],comps:[],aud:[],seq:1,cseq:1042,
+ hh:VIL.map(function(v,i){return{id:v[0],name:v[1],ward:v[2],imis:'SG-BM-'+(7100+i*13),sc:'normal',r:null,st:'ok',txt:'Normal'}})};
+var ROLES=[['home','Home'],['hh','Household'],['gp','Gram Panchayat'],['fw','Field worker'],['ad','Admin']];
+var SC={normal:[6,2.2,7.2,1.2],none:[0,.1,7.2,1.2],leak:[14,.6,7.2,1.2],murky:[6,2.2,5.6,9],bad:null};
+var $=function(s){return document.querySelector(s)};
+function nz(v,s){return v+(Math.random()-.5)*s}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function now(){return new Date().toLocaleTimeString()}
+function toast(t){var e=$('#toast');e.textContent=t;e.className='toast on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className='toast'},2600)}
+function audit(a,t){a.log.push(now()+' '+t)}
+function hh(id){return S.hh.filter(function(h){return h.id===id})[0]}
+function classify(h){
+ var s=SC[h.sc];
+ if(!s){h.r=null;h.st='fault';h.txt='Sensor fault';return}
+ var f=Math.max(0,nz(s[0],s[0]?1.2:.05)),p=Math.max(0,nz(s[1],.2)),ph=nz(s[2],.2),t=Math.max(0,nz(s[3],.6));
+ h.r={f:f,p:p,ph:ph,t:t,at:now()};
+ if(f<.3&&p<.4){h.st='bad';h.txt='No supply';h.type='No supply'}
+ else if(f>10&&p<1){h.st='bad';h.txt='Possible leak';h.type='Possible leak'}
+ else if(ph<6.5||ph>8.5||t>5){h.st='warn';h.txt='Quality concern';h.type='Quality concern'}
+ else{h.st='ok';h.txt='Normal'}
+}
+function tick(){
+ S.hh.forEach(function(h){
+  classify(h);
+  if(h.st==='bad'||h.st==='warn'){
+   var open=S.alerts.filter(function(a){return a.hid===h.id&&a.type===h.type&&a.status!=='Resolved'})[0];
+   if(!open&&canGen()&&!pend(h.id+h.type)){var a={ts:Date.now(),id:'A'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),hid:h.id,type:h.type,sev:h.st==='bad'?'High':'Medium',time:now(),status:'New',who:'',log:[]};audit(a,'Alert created by rule engine');S.alerts.unshift(a);cloud('alerts',a.id,a);toast('New alert: '+h.type+' at '+h.name)}
+  }
+  if(S.online)S.synced++;else S.queue.push({id:h.id,at:now()});
+ });
+ render(true)
+}
+var IC={home:'\ud83c\udfe1',hh:'\ud83c\udfe0',gp:'\ud83c\udfdb\ufe0f',fw:'\ud83d\udd27',ad:'\ud83d\udef0\ufe0f'};
+var MSG={ok:['Water is running','Your tap is receiving water.'],'No supply':['No water at your tap','Your Gram Panchayat has been told.'],'Possible leak':['Possible leak detected','Flow is unusually high with low pressure. A field worker has been alerted.'],'Quality concern':['Water readings look unusual','Do not rely on this app to judge safety. Follow local testing advice.'],'Sensor fault':['Sensor not reporting','We could not read your sensor, so this is not shown as healthy.']};
+function chip(st,t){return '<span class="chip '+(st==='fault'?'off':st)+'">'+esc(t)+'</span>'}
+function head(t,s){return '<header class="pgh"><div><h1>'+t+'</h1><p>'+s+'</p></div><div class="clock">'+now()+'</div></header>'}
+function ring(l,v,u,pct,st){return '<div class="ring '+st+'"><div class="rc" style="--p:'+Math.round(Math.max(0,Math.min(1,pct))*100)+'"><b>'+v+'</b><small>'+u+'</small></div><span>'+l+'</span></div>'}
+function kpis(){
+ var o=S.alerts.filter(function(a){return a.status!=='Resolved'}).length,g=S.hh.filter(function(h){return h.st==='ok'}).length,pct=Math.round(g/S.hh.length*100);
+ return '<div class="kpis"><div class="kpi donut"><div class="dn" style="--p:'+pct+'"><b>'+pct+'%</b></div><span>Connections healthy</span></div><div class="kpi"><i class="ic">\ud83d\udeb0</i><b>'+S.hh.length+'</b><span>Monitored taps</span></div><div class="kpi"><i class="ic">\ud83d\udea8</i><b>'+o+'</b><span>Open alerts</span></div><div class="kpi"><i class="ic">\ud83d\udce1</i><b>'+S.queue.length+'</b><span>Waiting to sync</span></div></div>'
+}
+function vHH(){
+ var h=hh(S.hid),r=h.r,mine=S.comps.filter(function(c){return c.hid===h.id});
+ var cls=h.st==='ok'?'':h.st==='warn'?'warn':h.st==='bad'?'bad':'off',m=MSG[h.st==='ok'?'ok':h.txt];
+ var pick=S.user&&S.user.role==='hh'?'':'<div class="pick"><label for="sel">Viewing household</label><select id="sel">'+S.hh.map(function(x){return '<option value="'+x.id+'"'+(x.id===S.hid?' selected':'')+'>'+esc(x.name)+' ('+x.id+')</option>'}).join('')+'</select></div>';
+ var rg=r?ring('Flow',r.f.toFixed(1),'L/min',r.f/16,r.f<.3?'bad':r.f>10?'warn':'')+ring('Pressure',r.p.toFixed(1),'bar',r.p/4,r.p<.4?'bad':r.p<1?'warn':'')+ring('pH',r.ph.toFixed(1),'',r.ph/14,r.ph<6.5||r.ph>8.5?'warn':'')+ring('Turbidity',r.t.toFixed(1),'NTU',r.t/12,r.t>5?'warn':''):ring('Flow','n/a','',0,'off')+ring('Pressure','n/a','',0,'off')+ring('pH','n/a','',0,'off')+ring('Turbidity','n/a','',0,'off');
+ return head('My tap',esc(h.name)+' \u00b7 '+h.ward+' \u00b7 IMIS '+h.imis)+pick
+ +'<section class="hero '+cls+'" role="status"><div><small>'+(r?'Last update '+r.at:'Last reading rejected')+'</small><h2>'+m[0]+'</h2><p>'+m[1]+'</p></div><div class="tapart">\ud83d\udeb0</div></section>'
+ +'<div class="rings">'+rg+'</div>'
+ +'<div class="two"><div class="card"><h3>Report a problem</h3><label for="ct">What is wrong?</label><textarea id="ct" rows="4" placeholder="For example: no water since morning"></textarea><div style="margin-top:12px"><button class="p" id="send">Send complaint</button></div></div>'
+ +'<div class="card"><h3>My complaints</h3>'+(mine.length?mine.map(function(c){return '<div class="comp"><div><b>'+c.ref+'</b><br><span class="mut">'+esc(c.text)+'</span></div>'+chip(c.status==='Closed'?'ok':'warn',c.status)+'</div>'}).join(''):'<p class="empty">No complaints yet.</p>')+'</div></div>'
+}
+function vHome(){
+ var n=S.hh.length,bad=S.hh.filter(function(h){return h.st!=='ok'}).length,open=S.alerts.filter(function(a){return a.status!=='Resolved'});
+ var cls=bad?(S.hh.some(function(h){return h.st==='bad'})?'bad':'warn'):'',t=bad?bad+' of '+n+' connections need attention':'All '+n+' connections are running normally',d=bad?'Check the open alerts below or open the Gram Panchayat dashboard.':'No problems found in the latest sensor readings.';
+ var q=[['gp','🏛️','Gram Panchayat','Village map and alerts'],['hh','🏠','Household','Tap status and complaints'],['fw','🔧','Field worker','Assigned repair jobs'],['ad','🛰️','Admin','Sync and ID mapping']];
+ return head('Welcome, '+esc(S.user?S.user.name:''),'Bermuda Gram Panchayat · village water connection monitor')
+ +'<section class="hero '+cls+'" role="status"><div><small>Village status</small><h2>'+t+'</h2><p>'+d+'</p></div><div class="tapart">🚰</div></section>'
+ +kpis()
+ +'<section class="card"><h3>Quick access</h3><div class="quick">'+q.map(function(x){return '<button data-role="'+x[0]+'"><i class="qi" style="font-style:normal">'+x[1]+'</i><b>'+x[2]+'</b><span>'+x[3]+'</span></button>'}).join('')+'</div></section>'
+ +'<section class="card"><h3>Needs attention ('+open.length+')</h3>'+(open.length?alertCards(open.slice(0,3),''):'<p class="empty">No open alerts. Everything looks fine.</p>')+'</section>'
+ +'<section class="card"><h3>How it works</h3><div class="how"><div><b>1. Sensors</b><span class="mut">Each tap has a sensor that reports flow, pressure, pH and turbidity.</span></div><div><b>2. Alerts</b><span class="mut">Problems such as no supply or a leak create an alert for the Gram Panchayat.</span></div><div><b>3. Repair</b><span class="mut">The alert is assigned to a field worker and closed when fixed.</span></div></div></section>'
+}
+function steps(a){var o=['New','Acknowledged','Assigned','Resolved'],i=o.indexOf(a.status);return '<ol class="steps">'+o.map(function(x,n){return '<li class="'+(n<i||i===3?'done':n===i?'cur':'')+'">'+x+'</li>'}).join('')+'</ol>'}
+function actions(a,role){
+ var b='';
+ if(role==='gp'){if(a.status==='New')b+='<button data-ack="'+a.id+'">Acknowledge</button>';if(a.status==='New'||a.status==='Acknowledged')b+='<button class="p" data-asg="'+a.id+'">Assign to field worker</button>';if(a.status==='Assigned')b+='<span class="mut">Waiting for field worker</span>'}
+ if(role==='fw'&&a.status==='Assigned')b+='<button class="p" data-res="'+a.id+'">Mark resolved</button>';
+ return b?'<div class="acts">'+b+'</div>':''
+}
+function alertCards(list,role){
+ if(!list.length)return '<p class="empty">No alerts here.</p>';
+ return '<div class="alerts">'+list.map(function(a){var h=hh(a.hid);return '<article class="alert '+(a.sev==='High'?'sev-hi':'sev-md')+'"><div class="ah"><div><b>'+a.type+'</b><small>'+esc(h.name)+' \u00b7 '+h.ward+' \u00b7 '+a.time+'</small></div>'+chip(a.sev==='High'?'bad':'warn',a.sev)+'</div>'+steps(a)+(a.who?'<div class="aud">'+a.who+'</div>':'')+'<div class="aud">'+a.log.slice(-2).map(esc).join('<br>')+'</div>'+actions(a,role)+'</article>'}).join('')+'</div>'
+}
+function vGP(){
+ var open=S.alerts.filter(function(a){return a.status!=='Resolved'}),wards=[],lab={normal:'Normal',none:'No supply',leak:'Leak',murky:'Unusual quality',bad:'Sensor fault'};
+ S.hh.forEach(function(h){if(wards.indexOf(h.ward)<0)wards.push(h.ward)});
+ return head('Village overview','Bermuda Gram Panchayat \u00b7 live status of every tap connection')+kpis()
+ +'<section class="card"><h3>Village pipe map</h3><div class="wards">'+wards.map(function(w){var hs=S.hh.filter(function(h){return h.ward===w});return '<div class="ward"><h4>'+w+'<span class="mut">'+hs.length+' homes</span></h4><div class="homes">'+hs.map(function(h){return '<div class="home '+h.st+'"><div class="hi">\ud83c\udfe0<i></i></div><b>'+esc(h.name)+'</b><small>'+h.txt+'</small><select aria-label="Simulate for '+esc(h.name)+'" data-sim="'+h.id+'">'+Object.keys(lab).map(function(k){return '<option value="'+k+'"'+(h.sc===k?' selected':'')+'>'+lab[k]+'</option>'}).join('')+'</select></div>'}).join('')+'</div></div>'}).join('')+'</div></section>'
+ +'<section class="card"><h3>Open alerts ('+open.length+')</h3>'+alertCards(open,'gp')+'</section>'
+ +'<section class="card"><h3>Citizen complaints</h3>'+(S.comps.length?S.comps.map(function(c){return '<div class="comp"><div><b>'+c.ref+'</b> \u00b7 '+esc(hh(c.hid).name)+'<br><span class="mut">'+esc(c.text)+'</span></div>'+chip(c.status==='Closed'?'ok':'warn',c.status)+'</div>'}).join(''):'<p class="empty">No complaints yet.</p>')+'</section>'
+}
+function vFW(){
+ var mine=S.alerts.filter(function(a){return a.status==='Assigned'});
+ return head('My field jobs','Alerts assigned to you by the Gram Panchayat')+'<section class="card"><h3>Assigned to me ('+mine.length+')</h3>'+(mine.length?alertCards(mine,'fw'):'<p class="empty">Nothing assigned yet.</p>')+'</section><section class="card"><h3>Recently resolved</h3>'+alertCards(S.alerts.filter(function(a){return a.status==='Resolved'}).slice(0,4),'')+'</section>'
+}
+function vAD(){
+ return head('Admin &amp; sync','Data flow from sensors to the IMIS / Sujal Gaon system')+kpis()
+ +'<section class="card"><h3>Sync pipeline</h3><div class="pipe2"><div class="node"><b>'+S.hh.length+'</b><small>Sensor nodes</small></div><i class="arrow'+(S.online?' live':'')+'"></i><div class="node"><b>'+S.queue.length+'</b><small>Queued offline</small></div><i class="arrow'+(S.online?' live':'')+'"></i><div class="node"><b>'+S.synced+'</b><small>Synced to IMIS</small></div></div><p class="mut" style="margin-top:12px">'+(S.online?'Online: readings sync as they arrive.':'Offline: readings wait in the queue until you go online.')+'</p><div class="note">Mock interface. Replace with authorized IMIS APIs once access is granted.</div></section>'
+ +'<section class="card"><h3>ID mapping</h3><p class="mut" style="margin:-6px 0 12px">Link each household to its IMIS / Sujal Gaon ID. Edit any field and press Enter or click away to save.</p><div class="tbl"><table><tr><th>Household name</th><th>Local ID</th><th>IMIS / Sujal Gaon ID</th><th>Ward</th><th></th></tr>'+S.hh.map(function(h){return '<tr><td><input data-map="'+h.id+'" data-f="name" aria-label="Name" value="'+esc(h.name)+'"></td><td>'+h.id+'</td><td><input data-map="'+h.id+'" data-f="imis" aria-label="IMIS ID" value="'+esc(h.imis)+'"></td><td><input data-map="'+h.id+'" data-f="ward" aria-label="Ward" value="'+esc(h.ward)+'"></td><td><button data-del="'+h.id+'" aria-label="Remove '+esc(h.name)+'">Remove</button></td></tr>'}).join('')+'</table></div>'
+ +'<h3 style="margin-top:20px">Add household</h3><div class="addrow"><div><label for="nn">Household name</label><input id="nn" placeholder="e.g. Anita Rao"></div><div><label for="nw">Ward</label><input id="nw" placeholder="Ward 1"></div><div><label for="ni">IMIS / Sujal Gaon ID</label><input id="ni" placeholder="SG-BM-7200 (optional)"></div><button class="p" id="addh">Add</button></div></section>'
+}
+function render(soft){
+ var t=$('#tabs');
+ if(!soft||!t.children.length)t.innerHTML=ROLES.filter(function(r){return !S.user||S.user.role==='ad'||r[0]===S.user.role}).map(function(r){return '<button role="tab" data-role="'+r[0]+'" aria-selected="'+(S.role===r[0])+'"><span>'+IC[r[0]]+'</span>'+r[1]+'</button>'}).join('');
+ $('#netchip').className='chip '+(S.online?'ok':'warn');$('#netchip').textContent=S.online?'Online':'Offline \u00b7 '+S.queue.length+' queued';$('#netbtn').textContent=S.online?'Go offline':'Go online';
+ $('#me').textContent=S.user?S.user.name:'';
+ var a=document.activeElement;
+ if(soft&&a&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.tagName==='INPUT'))return;
+ var app=$('#app');app.className=soft?'':'enter';app.innerHTML={home:vHome,hh:vHH,gp:vGP,fw:vFW,ad:vAD}[S.role]();
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.id==='netbtn'){S.online=!S.online;if(S.online&&S.queue.length){toast(S.queue.length+' queued readings synced');S.synced+=S.queue.length;S.queue=[]}render();return}
+ if(b.dataset.role){S.role=b.dataset.role;render();return}
+ if(b.id==='send'){var v=$('#ct').value.trim();if(!v){toast('Write what is wrong first');return}var c={ref:'C-'+Date.now().toString().slice(-7),ts:Date.now(),hid:S.hid,text:v,status:'Open'};S.comps.unshift(c);cloud('comps',c.ref,c);toast('Complaint sent. Reference '+c.ref);render();return}
+ var id=b.dataset.ack||b.dataset.asg||b.dataset.res;if(!id)return;
+ var al=S.alerts.filter(function(x){return x.id===id})[0];setTimeout(function(){cloud('alerts',al.id,al);if(b.dataset.res)S.comps.forEach(function(c){if(c.hid===al.hid)cloud('comps',c.ref,c)})},0);
+ if(b.dataset.ack){al.status='Acknowledged';audit(al,'Acknowledged by GP operator')}
+ if(b.dataset.asg){al.status='Assigned';al.who='Field worker: R. Verma';audit(al,'Assigned to R. Verma')}
+ if(b.dataset.res){al.status='Resolved';audit(al,'Resolved by field worker');S.comps.forEach(function(c){if(c.hid===al.hid)c.status='Closed'});toast('Alert resolved')}
+ render()
+});
+document.addEventListener('change',function(e){
+ if(e.target.id==='sel'){S.hid=e.target.value;render()}
+ if(e.target.dataset.sim){hh(e.target.dataset.sim).sc=e.target.value;saveSim();tick()}
+});
+var USERS=[{u:'admin',p:'123456',name:'Admin',role:'ad'},{u:'household',p:'123456',name:'Household',role:'hh'}],USER=USERS[0];
+var AV='welcome';
+function authView(){
+ var b='<div class="au"><div class="aucard">';
+ if(AV==='welcome'){
+  b+='<div class="wlc"><span class="wl">💧</span><h2>Welcome to Tap Monitor</h2><p class="mut">Bermuda Gram Panchayat<br>Village water connection monitoring</p></div><button class="p wide" id="start">Get started</button>';
+ }else{
+  b+='<p class="brand">💧 Tap Monitor · Bermuda</p><h2>Login</h2><label for="un">Username:</label><input id="un" type="text" placeholder="Enter username" autocomplete="username"><label for="pw">Password:</label><input id="pw" type="password" placeholder="Enter password" autocomplete="current-password"><label class="chk"><input type="checkbox" id="showpw"> Show Password</label><p id="aerr" class="err" role="alert"></p><button class="p wide" id="signin">Sign in</button><p class="foot"><button class="lnk" id="tow">Back to welcome</button></p><p class="note">Demo logins (password <b>123456</b>): <b>admin</b> or <b>household</b></p>';
+ }
+ return b+'</div></div>'
+}
+function showAuth(){var a=$('#auth');a.innerHTML=authView();a.hidden=false;document.body.classList.remove('plain');$('.shell').style.visibility='hidden';$('.top').inert=true;$('main').inert=true;var f=a.querySelector('input');if(f)f.focus()}
+function aerr(t){var e=$('#aerr');e.textContent=t;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+function enter(){S.user={name:USER.name,role:USER.role};S.role=USER.role==='ad'?'home':USER.role;document.body.classList.add('plain');$('#auth').hidden=true;$('.shell').style.visibility='';$('.top').inert=false;$('main').inert=false;toast('Welcome, '+USER.name);render()}
+function signIn(){var u=$('#un').value.trim().toLowerCase(),p=$('#pw').value,m=USERS.filter(function(x){return x.u===u&&x.p===p})[0];if(!m)return aerr('Incorrect username or password.');USER=m;enter()}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;var i=b.id;
+ if(i==='start'){AV='login';showAuth()}
+ else if(i==='tow'){AV='welcome';showAuth()}
+ else if(i==='signin')signIn();
+ else if(i==='logout'){S.user=null;AV='welcome';showAuth()}
+ else if(i==='addh'){
+  var n=$('#nn').value.trim(),w=$('#nw').value.trim()||'Ward 1',m=$('#ni').value.trim();
+  if(!n){toast('Enter the household name');return}
+  var num=S.hh.reduce(function(a,h){return Math.max(a,parseInt(h.id.slice(1),10)||0)},0)+1,id='H'+(num<10?'0':'')+num;
+  S.hh.push({id:id,name:n,ward:w,imis:m||('SG-BM-'+(7100+(num-1)*13)),sc:'normal',r:null,st:'ok',txt:'Normal'});toast('Added '+n+' ('+id+')');render()
+ }
+ else if(b.dataset.del){
+  if(S.hh.length<2){toast('At least one household is needed');return}
+  var d=b.dataset.del;S.hh=S.hh.filter(function(h){return h.id!==d});S.alerts=S.alerts.filter(function(a){return a.hid!==d});S.comps=S.comps.filter(function(c){return c.hid!==d});if(S.hid===d)S.hid=S.hh[0].id;toast('Household removed');render()
+ }
+});
+document.addEventListener('keydown',function(e){
+ var t=e.target;
+ if(e.key==='Enter'&&t.closest&&t.closest('.aucard')&&t.tagName==='INPUT'&&t.type!=='checkbox'){e.preventDefault();var w=$('.aucard #signin');if(w)w.click()}
+});
+document.addEventListener('change',function(e){
+ var t=e.target;
+ if(t.id==='showpw'){var f=$('#pw');if(f)f.type=t.checked?'text':'password'}
+ if(t.dataset.map){var h=hh(t.dataset.map),v=t.value.trim();if(!h)return;if(!v){toast('This field cannot be empty');render();return}h[t.dataset.f]=v;toast('ID mapping updated');render()}
+});
+
+var DB=null,PEND={};
+function cloud(col,id,obj){if(!DB)return;try{DB.collection(col).doc(id).set(JSON.parse(JSON.stringify(obj))).catch(function(){})}catch(e){}}
+function canGen(){return !DB||(S.user&&(S.user.role==='gp'||S.user.role==='ad'))}
+function pend(k){var t=Date.now();if(PEND[k]&&t-PEND[k]<10000)return true;PEND[k]=t;return false}
+function saveSim(){if(!DB)return;var m={};S.hh.forEach(function(h){m[h.id]=h.sc});cloud('sim','state',{map:m})}
+async function hp(p,s){if(!(window.crypto&&crypto.subtle))return 'x'+btoa(unescape(encodeURIComponent(s+':'+p)));var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+':'+p));return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function byTs(a,b){return (b.ts||0)-(a.ts||0)}
+tick();render();setInterval(tick,3000);showAuth();
+})();
+</script>
+<script>
+(function(){
+/* flat 2D bubbles: drawn once, constant, no motion, no depth, no mouse/tilt effects */
+var c=document.getElementById('bg'),x=c.getContext('2d'),W,H,dpr,B=[];
+function rnd(i){var v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+function size(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
+function fill(){var n=Math.min(70,Math.round(W*H/16000));B=[];for(var i=0;i<n;i++){var z=rnd(i*3+1);B.push({x:rnd(i*3+2)*W,y:rnd(i*3+3)*H,r:6+Math.pow(z,2.2)*60,a:.35+z*.4})}}
+function draw(){
+ x.clearRect(0,0,W,H);
+ B.forEach(function(b){
+  x.beginPath();x.arc(b.x,b.y,b.r,0,6.2832);
+  x.fillStyle='rgba(255,255,255,'+(.18*b.a)+')';x.fill();
+  x.lineWidth=Math.max(1,b.r*.04);x.strokeStyle='rgba(255,255,255,'+(.8*b.a)+')';x.stroke();
+ })
+}
+addEventListener('resize',function(){size();fill();draw()});
+size();fill();draw();
+})();
+</script>
+</body>
+</html>
